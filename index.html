@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heer Bokel Courant - Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Heer Bokel Courant</h1>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="search.html">Zoek artikelen</a>
+</nav>
+
+<main>
+  <section id="recentArticle" class="recent-article"></section>
+  <section id="articlesContainer"></section>
+</main>
+
+<footer>
+  &copy; 2025 Heer Bokel Courant
+</footer>
+
+<script src="articles.js"></script>
+<script>
+function displayHomepage() {
+  if(!articles || articles.length === 0) return;
+
+  const sorted = articles.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const recent = sorted[0];
+  const otherArticles = sorted.slice(1);
+
+  const recentContainer = document.getElementById("recentArticle");
+  const snippetRecent = recent.content.length > 50 ? recent.content.substring(0,50)+"..." : recent.content;
+  recentContainer.innerHTML = `
+    <h2>${recent.title}</h2>
+    ${getArticleImage(recent)}
+    <div class="meta">Auteur: ${recent.author} | Datum: ${recent.date}</div>
+    <p>${snippetRecent} <a href="article.html?id=${recent.id}">Lees meer</a></p>
+  `;
+
+  const container = document.getElementById("articlesContainer");
+  container.innerHTML = "";
+  otherArticles.forEach(article => {
+    let imgHTML = getArticleImage(article).replace('article-img','article-left');
+    const snippet = article.content.length > 50 ? article.content.substring(0,50)+"..." : article.content;
+    container.innerHTML += `
+      <div class="article article-flex">
+        ${imgHTML}
+        <div class="article-right">
+          <h3>${article.title}</h3>
+          <div class="meta">Auteur: ${article.author} | Datum: ${article.date}</div>
+          <p>${snippet} <a href="article.html?id=${article.id}">Lees meer</a></p>
+        </div>
+      </div>
+    `;
+  });
+}
+
+window.addEventListener("DOMContentLoaded", displayHomepage);
+</script>
+
+</body>
+</html>
